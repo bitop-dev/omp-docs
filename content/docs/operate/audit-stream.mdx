@@ -57,7 +57,7 @@ A platform admin registers it as a **pull consumer** on Admin › Audit stream (
 
 ### Verify, store, then acknowledge
 
-Check each record's hash and its link to the previous one (the record format is in the repository's [`docs/audit-record-v2.md`](https://github.com/bitop-dev/open-mcp-portal/blob/v0.15.3/docs/audit-record-v2.md)), store it durably off the host, and only then `POST /v1/admin/audit/stream/ack` with `{"consumer":"<name>","seq":<last stored>}`.
+Check each record's hash and its link to the previous one (the record format is in the repository's [`docs/audit-record-v2.md`](https://github.com/bitop-dev/open-mcp-portal/blob/v0.16.0/docs/audit-record-v2.md)), store it durably off the host, and only then `POST /v1/admin/audit/stream/ack` with `{"consumer":"<name>","seq":<last stored>}`.
 
 </Step>
 </Steps>
@@ -66,7 +66,7 @@ Check each record's hash and its link to the previous one (the record format is 
 
 **The tip is a hint.** `GET /v1/admin/audit/stream/tip` is unsigned and advisory. Never reset a collector's state from it.
 
-The repository's [deployment guide](https://github.com/bitop-dev/open-mcp-portal/blob/v0.15.3/docs/deploy.md) shows a static Vector `http_client` source for trying this out. It replays from a fixed cursor, so it isn't a durable collector: in production, put a cursor-aware adapter in front.
+The repository's [deployment guide](https://github.com/bitop-dev/open-mcp-portal/blob/v0.16.0/docs/deploy.md) shows a static Vector `http_client` source for trying this out. It replays from a fixed cursor, so it isn't a durable collector: in production, put a cursor-aware adapter in front.
 
 ## Signed checkpoints
 

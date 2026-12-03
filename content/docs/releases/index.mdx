@@ -3,10 +3,11 @@ title: Releases
 description: "Open MCP Portal's releases, which versions are supported, what to expect before 1.0, and how releases are published."
 ---
 
-These docs describe **v0.15.3**, released on 2026-11-21 ([GitHub release](https://github.com/bitop-dev/open-mcp-portal/releases/tag/v0.15.3)). The full history is in the repository's [changelog](https://github.com/bitop-dev/open-mcp-portal/blob/v0.15.3/CHANGELOG.md) and [releases](https://github.com/bitop-dev/open-mcp-portal/releases). What comes next is on the [roadmap](/docs/releases/roadmap).
+These docs describe **v0.16.0**, released on 2026-12-03 ([GitHub release](https://github.com/bitop-dev/open-mcp-portal/releases/tag/v0.16.0)). The full history is in the repository's [changelog](https://github.com/bitop-dev/open-mcp-portal/blob/v0.16.0/CHANGELOG.md) and [releases](https://github.com/bitop-dev/open-mcp-portal/releases). What comes next is on the [roadmap](/docs/releases/roadmap).
 
 | Release | Date | In short |
 |---|---|---|
+| [v0.16.0](/docs/releases/v0-16-0) | 2026-12-03 | Four-wave hardening & optimization pass: -26% to -30% gateway query budget, non-blocking provider refresh leases, opt-in `UPSTREAM_CONNECTION_POOLING`, audit-stream/retention & credential fixes, OpenAPI `audit.sink_*` events, web UI cleanup. Migrations `00068` and `00069`. |
 | [v0.15.3](/docs/releases/v0-15-3) | 2026-11-21 | Built with Go 1.26.11 (GO-2026-6859); `DATABASE_MAX_CONNS`; provider credential fixes; retention purges that don't read the whole call log; held audit rows sent once. Migrations `00066` and `00067`. |
 | [v0.15.2](/docs/releases/v0-15-2) | 2026-11-10 | A hardening pass with no behaviour change: fewer database round trips per gateway request, a compressed web app, faster admin queries. Migration `00065` (indexes only). |
 | [v0.15.1](/docs/releases/v0-15-1) | 2026-11-06 | Signed audit checkpoints and audit webhook sinks with Admin › Audit stream, both off until enabled. Migrations `00063` and `00064`. |
@@ -36,7 +37,7 @@ These docs describe **v0.15.3**, released on 2026-11-21 ([GitHub release](https:
 
 ## Supported versions
 
-Before 1.0, only the **latest minor release** is supported: fixes, security or otherwise, are made on `main` and released as a patch of that minor. Older minors get no fixes, so upgrade to the latest. Today that is **v0.15.3**. See [`SECURITY.md`](https://github.com/bitop-dev/open-mcp-portal/blob/v0.15.3/SECURITY.md) and [`CONTRIBUTING.md`](https://github.com/bitop-dev/open-mcp-portal/blob/v0.15.3/CONTRIBUTING.md).
+Before 1.0, only the **latest minor release** is supported: fixes, security or otherwise, are made on `main` and released as a patch of that minor. Older minors get no fixes, so upgrade to the latest. Today that is **v0.16.0**. See [`SECURITY.md`](https://github.com/bitop-dev/open-mcp-portal/blob/v0.16.0/SECURITY.md) and [`CONTRIBUTING.md`](https://github.com/bitop-dev/open-mcp-portal/blob/v0.16.0/CONTRIBUTING.md).
 
 ## Before 1.0
 

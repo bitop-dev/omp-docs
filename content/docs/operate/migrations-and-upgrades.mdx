@@ -1,6 +1,6 @@
 ---
 title: Migrations and upgrades
-description: How Open MCP Portal applies its forward-only database migrations, how to upgrade and roll back safely, and the notes for each release from v0.1.0 to v0.15.3.
+description: How Open MCP Portal applies its forward-only database migrations, how to upgrade and roll back safely, and the notes for each release from v0.1.0 to v0.16.0.
 ---
 
 ## Migrations
@@ -15,10 +15,11 @@ The database schema is managed by migrations built into the binary. They are **f
 
 ### Migrations per release
 
-v0.15.3's schema is at version **67**; v0.13.1's was at 56 and v0.3.2's at 26. There is no migration `00057`.
+v0.16.0's schema is at version **69**; v0.15.3's was at 67, v0.13.1's at 56 and v0.3.2's at 26. There is no migration `00057`.
 
 | Release | Migrations | Before you rely on the new features |
 |---|---|---|
+| [v0.16.0](#upgrading-from-v0153) | `00068`, `00069` | None (both expand-only); `UPSTREAM_CONNECTION_POOLING` defaults to `false` |
 | [v0.15.3](#upgrading-from-v0152) | `00066`, `00067` | Size PostgreSQL's `max_connections` for the new pool (`DATABASE_MAX_CONNS`, default 20) first |
 | [v0.15.2](#upgrading-from-v0151) | `00065` | None (indexes only) |
 | [v0.15.1](#upgrading-from-v0140) | `00063`, `00064` | Enable checkpoints (one-way) and sinks only after every replica runs 0.15 |
@@ -51,7 +52,7 @@ v0.15.3's schema is at version **67**; v0.13.1's was at 56 and v0.3.2's at 26. T
 
 ### Upgrading across several releases
 
-`migrate` applies every pending migration in order in one run, so you can move from any release to v0.15.3 in one step. But the upgrade test (`k8s-upgrade`, the [smoke test](/docs/operate/kubernetes#smoke-test)'s `upgrade` scenario) only rehearses the previous release to the next one. **A direct jump over several releases, say from v0.3.2 or v0.13.1 to v0.15.3, has not been rehearsed.** Either upgrade release by release (v0.3.3, v0.4.0, v0.5.0 and so on, finishing each rollout, as the notes below describe), or rehearse the jump on a copy of your database first: restore a backup into a scratch database, run the v0.15.3 `migrate` against it, start one replica on it and run `doctor`.
+`migrate` applies every pending migration in order in one run, so you can move from any release to v0.16.0 in one step. But the upgrade test (`k8s-upgrade`, the [smoke test](/docs/operate/kubernetes#smoke-test)'s `upgrade` scenario) only rehearses the previous release to the next one. **A direct jump over several releases, say from v0.3.2 or v0.13.1 to v0.16.0, has not been rehearsed.** Either upgrade release by release (v0.3.3, v0.4.0, v0.5.0 and so on, finishing each rollout, as the notes below describe), or rehearse the jump on a copy of your database first: restore a backup into a scratch database, run the v0.16.0 `migrate` against it, start one replica on it and run `doctor`.
 
 Whichever you choose, read every section from your release up: v0.4.0 is breaking, and several releases need a drained rollout before a feature is turned on.
 
@@ -64,6 +65,14 @@ Pin the previous image. Migrations are never rolled back automatically; because 
 - **An older image doesn't roll back enforcement.** It ignores approval rules (v0.5.0), grant expiry (v0.6.0), tool scopes and curation (v0.4.0), server quotas and the breaker (v0.7.0), additional endpoints (v0.8.0), tasks (v0.9.0), governance (v0.10.0) and session generations (v0.12.0). Before pinning an older image, pause the affected calls or remove the reliance: turn rules off, revoke expiring grants or scoped credentials, remove extra endpoints. Don't let temporary access silently become permanent.
 - **Split database roles:** a binary older than v0.4.0 can't run retention under a restricted runtime login. Give it the owner credentials back, or accept retention failures until you upgrade again ([Database roles](/docs/operate/database-roles#rolling-back)).
 - Earlier migrations: going back past `00026`, `00025` or `00024` (v0.3.2), `00023` (v0.3.1) or `00020` (v0.3.0) would drop people's own keys for servers, the portal's OAuth clients and the TLS settings with their sealed keys, the provider access lists, the stored credential parts, the call records' trace ids and historical columns of the call history. A rollback to v0.3.0 ignores the credential parts table, so a server whose credential was saved as a list reads as having no credential until you save it as one header again (see [Upgrading from v0.3.0](#upgrading-from-v030)). A rollback to v0.3.1 ignores the v0.3.2 tables, so a server in each person's own key mode reads as one with no credential, a server in the portal's own OAuth client mode reads as one without authentication, and the TLS settings aren't used (see [Upgrading from v0.3.1](#upgrading-from-v031)).
+
+## Upgrading from v0.15.3
+
+v0.16.0 adds migrations `00068` and `00069`, both expand-only, and one optional setting. See the [v0.16.0 notes](/docs/releases/v0-16-0).
+
+- **`00068`** restates `omp_audit_ext.finish_attempt` (so background delivery no longer bumps `consumer_revision`) and `public.omp_purge_audit_log` (deterministic `(occurred_at, id)` ordering, interspersed checkpoints, single `purged_seq` update) with identical signatures, owners and grants. **`00069`** adds nullable `refresh_lease_token` and `refresh_lease_until` columns to `provider_connections` and `service_connections` for non-blocking provider token refresh leases.
+- **v0.15.3 replicas keep working** against schema 69 during the rollout, and rolling back to v0.15.3 needs no schema changes. Neither migration needs a gate.
+- **`UPSTREAM_CONNECTION_POOLING`** defaults to `false` (unchanged fresh-connection transport behavior). Opt in only if you want keep-alive connection reuse to upstream MCP servers ([Configuration](/docs/operate/configuration#upstream-connections)).
 
 ## Upgrading from v0.15.2
 
@@ -295,7 +304,7 @@ The portal now refuses to start with an `ENCRYPTION_KEY` equal to the `API_KEY_P
 
 ### Migrate, then roll every replica
 
-Back up, pin the digest of the release you upgrade to (see [Install with Docker Compose](/docs/operate/compose#the-image) or [Install on Kubernetes](/docs/operate/kubernetes#the-image)), and run `migrate` once (the `migrate` init container, or `MIGRATE_ON_START` on a single instance). Then start **every** replica on it (at least v0.2.0). The current release, v0.15.3, includes v0.2.0's migrations and adds `00018` to `00067`, but a jump that long hasn't been rehearsed: see [Upgrading across several releases](#upgrading-across-several-releases), and read every later section, from [Upgrading from v0.2.0](#upgrading-from-v020) up to [Upgrading from v0.15.2](#upgrading-from-v0152).
+Back up, pin the digest of the release you upgrade to (see [Install with Docker Compose](/docs/operate/compose#the-image) or [Install on Kubernetes](/docs/operate/kubernetes#the-image)), and run `migrate` once (the `migrate` init container, or `MIGRATE_ON_START` on a single instance). Then start **every** replica on it (at least v0.2.0). The current release, v0.16.0, includes v0.2.0's migrations and adds `00018` to `00069`, but a jump that long hasn't been rehearsed: see [Upgrading across several releases](#upgrading-across-several-releases), and read every later section, from [Upgrading from v0.2.0](#upgrading-from-v020) up to [Upgrading from v0.15.3](#upgrading-from-v0153).
 
 </Step>
 <Step>

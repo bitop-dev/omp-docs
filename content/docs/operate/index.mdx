@@ -14,7 +14,7 @@ There is no worker, cache, queue or object storage. The binary serves the web ap
 
 <Callout type="warn" title="Pre-1.0">
 
-These docs describe Open MCP Portal v0.15.3 (2026-11-21). Its image is published as `ghcr.io/bitop-dev/open-mcp-portal:v0.15.3` and signed with cosign: [check the signature](/docs/operate/compose#the-image) and deploy by digest. Coming from v0.15.2 or earlier? Check PostgreSQL's `max_connections` for the new `DATABASE_MAX_CONNS` pool ([Upgrading from v0.15.2](/docs/operate/migrations-and-upgrades#upgrading-from-v0152)). Coming from v0.3.x? Read [Migrations and upgrades](/docs/operate/migrations-and-upgrades#upgrading-from-v032) first: v0.4.0 is a breaking release, and Kubernetes installs need a new [migration Secret](/docs/operate/kubernetes#secrets).
+These docs describe Open MCP Portal v0.16.0 (2026-12-03). Its image is published as `ghcr.io/bitop-dev/open-mcp-portal:v0.16.0` and signed with cosign: [check the signature](/docs/operate/compose#the-image) and deploy by digest. Coming from v0.15.3? Both migrations (`00068` and `00069`) are expand-only and `UPSTREAM_CONNECTION_POOLING` defaults to `false` ([Upgrading from v0.15.3](/docs/operate/migrations-and-upgrades#upgrading-from-v0153)). Coming from v0.3.x? Read [Migrations and upgrades](/docs/operate/migrations-and-upgrades#upgrading-from-v032) first: v0.4.0 is a breaking release, and Kubernetes installs need a new [migration Secret](/docs/operate/kubernetes#secrets).
 </Callout>
 
 | Command | Does |
