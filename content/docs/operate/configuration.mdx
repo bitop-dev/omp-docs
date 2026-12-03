@@ -5,7 +5,7 @@ description: Every Open MCP Portal setting, its default and bounds, from environ
 
 Open MCP Portal reads its settings when it starts. Everything else (publishing policy and server review intervals, internal networks, trusted clients, auth providers, limits, retention, redaction patterns, approval rules, gateway access requests, provisioning (SCIM), definition scanning, audit sinks and pull consumers, and each server's protection limits and endpoints) is set in the web app or the management API and stored in PostgreSQL. None of those has an environment variable.
 
-These are the settings of Open MCP Portal v0.15.3, in the image `ghcr.io/bitop-dev/open-mcp-portal:v0.15.3` ([verify its signature](/docs/operate/compose#the-image)).
+These are the settings of Open MCP Portal v0.16.0, in the image `ghcr.io/bitop-dev/open-mcp-portal:v0.16.0` ([verify its signature](/docs/operate/compose#the-image)).
 
 ## Where settings come from
 
@@ -26,7 +26,7 @@ An invalid value stops the process with a message naming the setting. `open-mcp-
 | `APP_URL` | none (required by `serve`) | The public origin people and MCP clients use, such as `https://mcp.example.com`: scheme and host (and port), no path. Used for cookies, sign-in redirects, `Origin` checks, the identity token's `iss`, gateway URLs and OAuth metadata. Must be https unless it's a loopback address |
 | `LISTEN_ADDR` | `:8088` | The HTTP listener |
 | `DATABASE_URL` (secret) | none (required by `serve`) | The runtime connection: `postgres://user:pass@host:5432/db?sslmode=require`; URL-encode the password. `serve`, `doctor` and `rotate-keys` use it. `migrate` uses it only when `DATABASE_MIGRATE_URL` is empty |
-| `DATABASE_MAX_CONNS` | `20` | Connections in each replica's serving pool, 4 to 1000; an invalid value stops startup. Unset, a `pool_max_conns` in `DATABASE_URL` is kept; set, this wins. A provider token refresh holds a connection for up to 10 seconds while the identity provider answers, so a slow provider can take several. Size PostgreSQL's `max_connections` (or your pooler) for replicas × this, including any rollout surge replicas, plus migration init containers and `doctor` ([Scaling](/docs/operate/scaling#the-database)). Added in v0.15.3; before, the pool was the driver's default, the larger of 4 and the number of CPUs |
+| `DATABASE_MAX_CONNS` | `20` | Connections in each replica's serving pool, 4 to 1000; an invalid value stops startup. Unset, a `pool_max_conns` in `DATABASE_URL` is kept; set, this wins. Size PostgreSQL's `max_connections` (or your pooler) for replicas × this, including any rollout surge replicas, plus migration init containers and `doctor` ([Scaling](/docs/operate/scaling#the-database)). Added in v0.15.3; since v0.16.0 provider token refreshes use a short database lease and release their connection during outbound identity-provider HTTP I/O |
 | `MIGRATE_ON_START` | `false` | Apply migrations when `serve` starts. For a single instance only; otherwise run `migrate` first |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 | `LOG_FORMAT` | `json` | `json` or `text`, on stdout |
@@ -90,6 +90,12 @@ See [Secrets and key rotation](/docs/operate/secrets-and-key-rotation).
 | Setting | Default | Notes |
 |---|---|---|
 | `UPSTREAM_ALLOWED_NETWORKS` | none | Internal networks and hosts MCP servers (and auth providers' endpoints) may use besides public addresses. Comma-separated: a network or address (`10.20.0.0/16`, `fd00:1234::/32`, `10.20.0.5`) or a host name (`mcp.corp.example.com`, `*.corp.example.com` for subdomains only). Prefix an entry with `http:` to also allow plain http: `10.20.0.0/16,http:*.svc.cluster.local,mcp.corp.example.com`. Shown read-only in Admin › Internal networks; an invalid entry stops the server. See [Internal networks](/docs/administer/internal-networks) |
+
+## Upstream connections
+
+| Setting | Default | Notes |
+|---|---|---|
+| `UPSTREAM_CONNECTION_POOLING` | `false` | Opt-in HTTP keep-alive connection pooling to upstream MCP servers. `false` (default) opens a fresh TCP/TLS connection per call. `true` reuses connections from a bounded 128-entry transport pool keyed by `(origin, TLS fingerprint, network policy revision, timeout)` with a 30-second idle timeout and 2-minute max age; `NoReplay` calls always bypass the pool. Added in v0.16.0 (Decision 95) |
 
 ## Audit stream
 

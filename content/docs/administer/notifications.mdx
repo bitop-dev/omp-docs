@@ -34,8 +34,8 @@ There are 17 events. Recipients are worked out when the event is delivered, from
 | `server.review_due` | A published server's periodic [re-review](/docs/administer/governance#re-review-intervals) is overdue. Once per due date | The team's owners and admins, and the server's named owner | Never |
 | `server.sunset_soon` | A deprecated server stops being served within 14 days. Once per sunset date | The team's owners, admins and the server's named owner; and the owners and admins of each gateway that selects it (platform admins for a platform gateway) | Never |
 | `server.deprecated` | A server that a gateway selects is deprecated. Once per gateway | That gateway's team owners and admins (platform admins for a platform gateway) | Never |
-| `audit.sink_failing` | An [audit sink](/docs/administer/audit-stream#failure-notices) failed its third delivery in a row. Once per failure streak | Platform admins | Platform destinations that subscribe to it, which only the management API can set up: the web app's event list doesn't offer it yet |
-| `audit.sink_recovered` | A delivery succeeded after a streak that raised `audit.sink_failing` | Platform admins | As `audit.sink_failing` |
+| `audit.sink_failing` | An [audit sink](/docs/administer/audit-stream#failure-notices) failed its third delivery in a row. Once per failure streak | Platform admins | Platform destinations that subscribe to it |
+| `audit.sink_recovered` | A delivery succeeded after a streak that raised `audit.sink_failing` | Platform admins | Platform destinations that subscribe to it |
 
 Personal and private events never go to webhooks: `connection.needs_reconsent`, a personal key's `key.expiring`, and the seven events added since v0.5.0 (`approval.*`, `access.*` and the three `server.*` governance events). Approval and access notices carry only the request's ID and status (and, for approvals, the tool's name), never reasons, notes, arguments or previews. There is no event for creating a token; creation is in the [audit log](/docs/administer/audit-log). Delivery failures aren't an event either: they show in Admin › Notifications, on the destination, and on the [overview](/docs/administer/overview).
 
@@ -61,7 +61,7 @@ A **destination** is a URL, a format and the events it receives. Up to 10 per te
 
 1. A **name** (unique among platform destinations) and the **URL**.
 2. The **format**: **JSON (signed)** or **Slack**.
-3. The **events** it receives. A platform destination can also receive the non-personal events of **every team** (the "also every team's events" switch); without it, it gets only platform events (`publish.requested`, and platform tokens' `key.expiring`).
+3. The **events** it receives. A platform destination can also receive the non-personal events of **every team** (the "also every team's events" switch); without it, it gets only platform events (`publish.requested`, platform tokens' `key.expiring`, `audit.sink_failing` and `audit.sink_recovered`).
 4. For JSON, the **signing secret** is shown **once**, starting `ompwhs_`. Copy it into your receiver. The URL is stored encrypted and is never shown again, only its scheme and host: a Slack webhook URL is itself a credential.
 
 **Test** sends a test delivery to the destination and shows the result on screen. It isn't recorded in the delivery log, and is limited to 10 an hour per destination. Edit a destination to change its events, switch it off, or delete it. Creating, changing, testing, rotating and deleting are audited, without the URL or the secret.

@@ -1,0 +1,82 @@
+---
+title: v0.16.0
+description: "Open MCP Portal v0.16.0, the release these docs describe: four-wave hardening, bug fixes, 26–30% lower gateway query budget, non-blocking provider refresh leases, opt-in upstream connection pooling, OpenAPI audit.sink_* events, and web UI cleanup. Migrations 00068 and 00069."
+---
+
+**Released 2026-12-03.** [GitHub release](https://github.com/bitop-dev/open-mcp-portal/releases/tag/v0.16.0) · image `ghcr.io/bitop-dev/open-mcp-portal:v0.16.0` · migrations `00068` and `00069` (expand-only; the schema is at `00069`).
+
+**These docs describe v0.16.0.** It bundles a four-wave hardening, bug-fix, and optimization pass across the Go server, PostgreSQL migrations and queries, OpenAPI contract, and React web app. Both migrations are expand-only and `v0.15.3` replicas run unchanged against schema 69 during a rolling upgrade.
+
+## What changed
+
+- **Audit stream & retention fixes (`00068`, #120, #134).** `omp_audit_ext.finish_attempt` no longer bumps `consumer_revision` on routine background delivery, preventing spurious `409` conflicts when an admin edits a sink concurrently. `omp_purge_audit_log` orders unsealed rows deterministically by `(occurred_at, id)`, traverses interspersed checkpoints, and updates `retention_floor.purged_seq` once per call. `Sealer.rebase` acquires its read-only snapshot transaction before `LOCK public.audit_log IN SHARE MODE`, per-sink delivery errors no longer tear down the sender's leader session, and unflagged oversized rows record an integrity failure with backoff and notifications instead of spinning.
+- **Credential, OAuth & approval hardening (#116, #119, #132, #133, #135).** Personal-credential narrowed retries fail closed; OAuth dynamic client registration surfaces authorization-server refusal reasons; approval context, expiry, CSRF, and redirect edge cases are fixed.
+- **Lower gateway query budget (#136).** `TestMCPQueryBudget` drops by 26–30% on `tools/call` (**33 → 23** statements on team gateways, **31 → 23** on platform gateways) and from **8 → 7** / **7 → 6** on `tools/list` by removing redundant preliminary approval-rule lookups, duplicate live-tool reads, pre-`prior` grant-clock round trips when no approval spend is pending, and double JSON round trips in modern result shaping.
+- **Non-blocking provider refresh leases (`00069`, #107).** Adds nullable `refresh_lease_token` and `refresh_lease_until` columns to `provider_connections` and `service_connections`. Outbound identity-provider token refreshes now claim a short database lease, release the PostgreSQL connection and row lock during outbound HTTP I/O, and commit refreshed tokens in a second short transaction. Fresh cached service credentials take a read-only fast path without `FOR UPDATE`. See [Scaling](/docs/operate/scaling#the-database).
+- **Opt-in upstream HTTP connection pooling (#105, Decision 95).** New `UPSTREAM_CONNECTION_POOLING` setting (`false` by default: fresh TCP/TLS connection per call). When enabled, a bounded 128-entry transport pool reuses keep-alive connections keyed by `(origin, TLS fingerprint, network policy revision, timeout)` with a 30-second idle timeout and 2-minute max age, and is always bypassed on `NoReplay` calls. See [Configuration](/docs/operate/configuration#upstream-connections).
+- **SQL, retention & background loop optimizations (#117, #137).** Dynamic active-predicate call-log listing avoids generic-plan degradation on selective filters; `inspectAuditExtension` runs 2 set-based SQL queries instead of 160+ sequential ones; expired OAuth token cleanup moves out of token issuance into a retention hook; `PurgeMCPCallPayloads` pins its cutoff to UTC; rollup and notification purges use deterministic `(timestamp, id)` ordering; `auditstream` sealer/sender reuse connections and throttle idle work; SCIM group listing skips member queries when `members` is excluded.
+- **OpenAPI & notification events (#121).** Added `audit.sink_failing` and `audit.sink_recovered` to `NotificationEventType` in `api/openapi.yaml`, Account › Notifications preferences, and Admin › Notifications platform webhook choices; moved team definition-scan operations (`teamListDefinitionFindings`, `teamRescanDefinitions`) under the `mcp-servers` tag; documented `audit_interlock` on retention update operations.
+- **Web UI fixes & bundle cleanup (#138, #139).** Reconciled live audit-stream modal targets; fixed `SinkForm` create vs. edit `409` conflict alerts and batch-size input clearing; reset consumer form fields after registration; guarded `crypto.subtle` on non-secure origins; added `/app/access-requests` breadcrumbs; fixed midnight-stale gateway activity date picker max; stopped past-deadline approval refetch timers; stopped retaining plaintext webhook signing secrets in TanStack `MutationCache`; added missing SCIM, shared-connection, access-request, and audit-sink audit log labels; pruned 28 unused UI component directories and removed unused `react-markdown` and `remark-gfm`.
+- **Code quality & test hardening (#118, #122, #140).** Burned `scripts/go-complexity-allow.txt` down from **23 → 0** functions over cyclomatic complexity 30, hardened timing-sensitive Go and web tests, and fixed documentation and CI drift.
+
+## Upgrading
+
+From v0.15.3:
+
+1. **Back up** the database with its keys, then pin the new image (verify its signature first, see [The image](#the-image)). `migrate` applies `00068` (restating `omp_audit_ext.finish_attempt` and `public.omp_purge_audit_log` with identical signatures) and `00069` (adding nullable `refresh_lease_token` and `refresh_lease_until` columns to `provider_connections` and `service_connections`).
+2. **v0.15.3 replicas keep working** against schema 69 during the rollout, and rolling back to v0.15.3 needs no schema changes. Neither migration needs a gate.
+3. **`UPSTREAM_CONNECTION_POOLING` defaults to `false`** (unchanged transport behavior). Opt in only if you want keep-alive connection reuse to upstream MCP servers.
+
+[Upgrading from v0.15.3](/docs/operate/migrations-and-upgrades#upgrading-from-v0153) has the same points.
+
+## Upgrading from an older release
+
+The migrations of every release in between apply in order in one `migrate` run (from v0.13.1, that is `00058` to `00069`). **A jump over several releases isn't rehearsed by the project's upgrade test**, which upgrades from the previous release only: back up, then upgrade release by release or rehearse the jump on a restored copy first, as [Upgrading across several releases](/docs/operate/migrations-and-upgrades#upgrading-across-several-releases) describes. Read every release page in between. What matters most:
+
+| Coming from | Do this |
+|---|---|
+| v0.3.x or earlier | Read [v0.13.1's table](/docs/releases/v0-13-1#upgrading-from-an-older-release) first: among other things, create the `open-mcp-portal-migrate` Secret on Kubernetes before you roll out v0.4.0 or later. |
+| v0.11.x or earlier | **Finish the rollout before you turn provisioning on** ([v0.12.0](/docs/releases/v0-12-0#upgrading)). |
+| v0.13.x | Expect definition scanning in Shadow after the upgrade, and an audit retention floor that can refuse your next retention change ([v0.14.0](/docs/releases/v0-14-0#upgrading)). Turn on audit streaming only after the rollout. |
+| v0.14.x | **Enable checkpoints and sinks only after every replica runs 0.15+**; enabling checkpoints is one-way ([v0.15.1](/docs/releases/v0-15-1#upgrading)). Retire an old `ENCRYPTION_KEY` only with a 0.15+ `rotate-keys`. |
+| v0.15.2 or earlier | Size PostgreSQL's `max_connections` for `DATABASE_MAX_CONNS` (default 20, [v0.15.3](/docs/releases/v0-15-3#upgrading)). |
+
+## Verification
+
+Candidate CI (all 7 jobs) and Kubernetes smoke, upgrade from v0.15.3, and load gates passed before tagging. Local frozen-candidate validation verified the container runtime contract (`65532:65532`, `--read-only --network none`) and a local Trivy scan (0 Debian and 0 Go HIGH/CRITICAL vulnerabilities). The tag publication workflow built, scanned, signed, and published both architectures and the `omp` CLI binaries, and tag `k8s-upgrade` passed. The [GitHub release](https://github.com/bitop-dev/open-mcp-portal/releases/tag/v0.16.0) records the checks.
+
+## Known limitations
+
+These apply to v0.16.0 as a whole:
+
+- **Real-world checks are still open.** An independent security review, VS Code, Cursor, a client that uses URL elicitation, real clients refreshing their tokens after an hour, real Google and Microsoft providers, a real Slack webhook and mail server, and a pilot with a real team ([roadmap](/docs/releases/roadmap#real-world-verification)).
+- **Definition scanning is heuristic and shadow only.** Its rules are public, English-only and lexical; nothing is blocked, and nothing scans call arguments or results. Zero findings never means safe.
+- **Audit streaming.** Webhook sinks and pull only (no syslog, OTLP or bulk export), not tested with a real SIEM; tamper-evident, not tamper-proof against someone who controls the running portal.
+- **Upstream connection pooling is opt-in.** By default (`UPSTREAM_CONNECTION_POOLING=false`), every call still opens its own TCP/TLS connection to its MCP server; `NoReplay` calls always bypass the pool even when enabled.
+- **Classes and approvals.** A tool's class is its team's assertion; "used" means an approval was spent, not that the call succeeded; governed calls fail closed while the approval lock is busy.
+- **Upstream protection.** Failover, not load balancing; each replica keeps its concurrency cap and breaker in memory.
+- **Provisioning.** One directory, matched by the OIDC subject only; tested with authentik only.
+- **Tools.** The `omp` command line uses automation tokens only and only its Linux build has been run; the GitHub Action hasn't run in a hosted runner; there is no Terraform provider.
+- Remote servers only (no stdio); development software that has not run in production.
+
+## The image
+
+`ghcr.io/bitop-dev/open-mcp-portal:v0.16.0` is signed with cosign keyless signing by the repository's `image.yml` workflow, published from `github.com/bitop-dev/open-mcp-portal`. Its multi-arch index digest is:
+
+```text
+sha256:82533d3c47d5ecfbdcb5eba7f3a4f4b7475e38e213f628cecbbcac8afa9c16bc
+```
+
+Check the signature with **cosign v3.0 or newer**, then pin the image by that digest:
+
+```sh
+cosign verify ghcr.io/bitop-dev/open-mcp-portal@sha256:82533d3c47d5ecfbdcb5eba7f3a4f4b7475e38e213f628cecbbcac8afa9c16bc \
+  --certificate-identity https://github.com/bitop-dev/open-mcp-portal/.github/workflows/image.yml@refs/tags/v0.16.0 \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Releases up to v0.15.2 were signed from the repository's old address, `github.com/ncecere/open-mcp-portal`; their pages give their identity. The `omp` binaries are signed by the same workflow; [The omp command line](/docs/api/cli) shows how to check one with `cosign verify-blob`. See [Install with Docker Compose](/docs/operate/compose) and [Install on Kubernetes](/docs/operate/kubernetes).
+
+## Reporting problems
+
+Open an issue at [github.com/bitop-dev/open-mcp-portal/issues](https://github.com/bitop-dev/open-mcp-portal/issues) (there is a form for each kind) or ask in [Discussions](https://github.com/bitop-dev/open-mcp-portal/discussions). Report security problems privately, as [`SECURITY.md`](https://github.com/bitop-dev/open-mcp-portal/blob/v0.16.0/SECURITY.md) describes.
