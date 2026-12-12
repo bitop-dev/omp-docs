@@ -5,6 +5,8 @@ description: "Open MCP Portal's /mcp/{slug} endpoint: transport, authentication,
 
 Every gateway is served at `<APP_URL>/mcp/{slug}`, for example `https://mcp.example.com/mcp/support`.
 
+For [personal gateways](/docs/use/personal-gateways), `{slug}` is a multi-segment path such as `p/38ab93184246447991eef2d931f82a05/incident-research`. Use the full URL as the OAuth resource. Only the owner can connect.
+
 ## Transport
 
 - **Streamable HTTP, stateless.** Only `POST`; `GET` and `DELETE` are `405`. No MCP session is kept between requests and no session ID is issued; any replica can answer.

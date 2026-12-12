@@ -199,6 +199,11 @@
     "width": 1440,
     "height": 900
   },
+  "catalog-access": {
+    "src": "/images/catalog-access.webp",
+    "width": 1440,
+    "height": 900
+  },
   "catalog-deprecated": {
     "src": "/images/catalog-deprecated.webp",
     "width": 1440,
@@ -296,6 +301,16 @@
   },
   "oauth-consent-scope": {
     "src": "/images/oauth-consent-scope.webp",
+    "width": 1440,
+    "height": 900
+  },
+  "personal-gateway": {
+    "src": "/images/personal-gateway.webp",
+    "width": 1440,
+    "height": 900
+  },
+  "personal-oversight": {
+    "src": "/images/personal-oversight.webp",
     "width": 1440,
     "height": 900
   },

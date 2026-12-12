@@ -38,6 +38,12 @@ Conventions:
 
 The tags group the routes: sign-in, me, teams, MCP servers, catalog, gateways and calls, API keys, OAuth consent and connected apps, service accounts, auth providers, connections, limits, retention, usage, notifications, automation tokens, approvals, provisioning (SCIM) and admin.
 
+## Personal gateways and catalog policy
+
+Use a signed-in browser session for [personal gateway management](/docs/api/reference/gateways/listPersonalGateways). `GET /v1/me/personal-gateway-options` lists eligible catalog choices. Read the full endpoint from `url`. The `slug` includes the namespace and owner segment.
+
+Platform admins manage [defaults](/docs/api/reference/admin/adminGetPersonalGatewaySettings), [per-server access](/docs/api/reference/admin/adminGetCatalogAccess) and [gateway oversight](/docs/api/reference/admin/adminInspectPersonalGateways) separately. Review fresh settings and sensitivity after a revision conflict before retrying a write.
+
 ## Changes since v0.13.1
 
 Most of these are under the **admin** tag in the reference; since v0.16.0 the two team operations for scan findings are under **mcp-servers**. Every one is **browser session only**, except the audit stream reads marked below, which also accept a platform automation token with `platform:read`.
@@ -109,4 +115,4 @@ Setup, linking and the lifecycle are in [Provisioning](/docs/administer/provisio
 
 ## Keeping the reference current
 
-The reference is generated at build time from `openapi/open-mcp-portal.yaml` in this documentation's repository, a copy of `api/openapi.yaml` from the Open MCP Portal release these docs describe (v0.16.0). The product repository's copy is the source of truth.
+The reference is generated at build time from `openapi/open-mcp-portal.yaml` in this documentation's repository, a copy of `api/openapi.yaml` from the Open MCP Portal release these docs describe (v0.17.0). The product repository's copy is the source of truth.

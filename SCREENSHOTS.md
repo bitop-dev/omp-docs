@@ -1,6 +1,6 @@
 # Screenshot capture list
 
-Every image in these docs has a named slot in `lib/screenshot-slots.json` (its alt text and the file names it may have) and is placed with `<Screenshot slot="…" />`. Until an image is imported, the page shows a marked placeholder. This file is the capture list for the screenshot session. On 2026-12-03, **all 83 slots** were freshly retaken using the published Open MCP Portal **v0.16.0** image at commit `5d01245` (`ghcr.io/bitop-dev/open-mcp-portal@sha256:82533d3c47d5ecfbdcb5eba7f3a4f4b7475e38e213f628cecbbcac8afa9c16bc`). [For v0.16.0](#for-v0160) records the retake. Slots 1 to 43 were first captured on v0.1.0 (2026-10-17) and 44 to 54 on v0.2.0 (2026-10-18); 55 to 79 were added for v0.13.1 and 80 to 83 for v0.15.3.
+Every image in these docs has a named slot in `lib/screenshot-slots.json` (its alt text and the file names it may have) and is placed with `<Screenshot slot="…" />`. Until an image is imported, the page shows a marked placeholder. This file is the capture list for the screenshot session. The current set has **86 slots** captured on the published **v0.17.0** image. [Capture details](#for-v0170). Slots 1 to 43 were first captured on v0.1.0 (2026-10-17) and 44 to 54 on v0.2.0 (2026-10-18); 55 to 79 were added for v0.13.1 and 80 to 83 for v0.15.3.
 
 ## Rules
 
@@ -119,6 +119,13 @@ Every image in these docs has a named slot in `lib/screenshot-slots.json` (its a
 | 81 | `admin-definition-scanning.png` | 1440×900 | `/admin/scanning` | Morgan Lee | `/docs/administer/definition-scanning` | Admin › Settings › Definition scanning, mode Shadow, the top of the Rule catalog (ruleset `v1`) in view. |
 | 82 | `admin-audit-stream.png` | 1440×900 | `/admin/audit-stream` | Morgan Lee | `/docs/administer/audit-stream` | `AUDIT_STREAM_ENABLED=true` on the capture portal, then (migration role) `audit-stream enable-checkpoints --min-reader-version-ack` and `enable-sinks --min-reader-version-ack`, and one `rotate-checkpoint-key` so a key id and fingerprint show. One sink **SIEM** (Full, Required, Enabled) at a local HMAC-verifying receiver shown as `siem.example.com` (`AUDIT_STREAM_ALLOWED_NETWORKS` for the loopback receiver), caught up (lag 0) with a recent last success. One pull consumer **archive** (Summary, optional). No warnings at the top. |
 | 83 | `audit-stream-held-row.png` | 1440×900 | `/admin/audit-stream` (scrolled to Sinks) | Morgan Lee | `/docs/administer/audit-stream` | The state of slot 82, plus one audit entry whose full row is over 16 MiB (state set by SQL as the migration owner, for example a large `metadata` value), sealed after the sink's cursor, so SIEM holds at it. Let the receiver accept the oversized envelope, so the cell reads "Sent to the receiver … Not resent while held." with Acknowledge oversized in the actions. Don't acknowledge it before capture. |
+| 84 | `personal-gateway.png` | 1440×900 | Personal gateway › Capabilities | Sam Ortiz | `/docs/use/personal-gateways` | Incident research with three Status capabilities |
+| 85 | `catalog-access.png` | 1440×900 | MCP servers › Mail › Publishing & access | Morgan Lee | `/docs/administer/catalog-access` | Managed gateways only |
+| 86 | `personal-oversight.png` | 1440×900 | Personal gateways › Gateway oversight | Morgan Lee | `/docs/administer/catalog-access` | Sam's enabled gateway |
+
+## For v0.17.0
+
+Captured on 2026-12-12 from commit `7237f2d`, image `ghcr.io/bitop-dev/open-mcp-portal@sha256:9ba009a4dfb4b86bad4c343cfc3b8d496c2e4766bce292d36981d9d38f9494a0`. Follow the Example Corp capture instructions through `dc.sh v17`. The 86 docs slots share their sources with the website, which also uses `connect-confirm-more-scopes.png`.
 
 ## For v0.16.0
 

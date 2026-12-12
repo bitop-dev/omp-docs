@@ -1,11 +1,11 @@
 ---
 title: Migrations and upgrades
-description: How Open MCP Portal applies its forward-only database migrations, how to upgrade and roll back safely, and the notes for each release from v0.1.0 to v0.16.0.
+description: How Open MCP Portal applies its forward-only database migrations, how to upgrade and roll back safely, and the notes for each release from v0.1.0 to v0.17.0.
 ---
 
 ## Migrations
 
-The database schema is managed by migrations built into the binary. They are **forward-only and expand/contract**: a release's migrations keep working with the previous release's code, so a rolling upgrade never breaks the replicas still running the old version.
+The database schema is managed by migrations built into the binary. They are **forward-only and expand/contract**: a release's migrations keep working with the previous release's code, but older replicas cannot enforce newer access policies.
 
 - In Kubernetes, the `migrate` init container runs `open-mcp-portal migrate` in every new pod. A PostgreSQL advisory lock serialises concurrent runs, so only the first pod does any work.
 - Elsewhere, run `open-mcp-portal migrate` before starting `serve`, or set `MIGRATE_ON_START=true` on a **single** instance.
@@ -15,10 +15,11 @@ The database schema is managed by migrations built into the binary. They are **f
 
 ### Migrations per release
 
-v0.16.0's schema is at version **69**; v0.15.3's was at 67, v0.13.1's at 56 and v0.3.2's at 26. There is no migration `00057`.
+v0.17.0 uses schema **71**. v0.16.0 used 69, v0.15.3's was at 67, v0.13.1's at 56 and v0.3.2's at 26. There is no migration `00057`.
 
 | Release | Migrations | Before you rely on the new features |
 |---|---|---|
+| [v0.17.0](#upgrading-from-v0160) | `00070`, `00071` | Block personal creation during rollout and explicitly approve sensitive catalog selections before cutover. |
 | [v0.16.0](#upgrading-from-v0153) | `00068`, `00069` | None (both expand-only); `UPSTREAM_CONNECTION_POOLING` defaults to `false` |
 | [v0.15.3](#upgrading-from-v0152) | `00066`, `00067` | Size PostgreSQL's `max_connections` for the new pool (`DATABASE_MAX_CONNS`, default 20) first |
 | [v0.15.2](#upgrading-from-v0151) | `00065` | None (indexes only) |
@@ -42,6 +43,10 @@ v0.16.0's schema is at version **69**; v0.15.3's was at 67, v0.13.1's at 56 and 
 
 ## Upgrading
 
+<Callout type="warn" title="Before deploying v0.17.0">
+Follow the [v0.16.0 upgrade procedure](#upgrading-from-v0160) before starting any new replicas. A normal rolling update can interrupt existing team gateways.
+</Callout>
+
 1. **Read the release notes** of every release between yours and the target, and the matching sections below. See [Releases](/docs/releases).
 2. **Back up** the database, together with `ENCRYPTION_KEY` and `API_KEY_PEPPER`. See [Backups](/docs/operate/backups).
 3. **Pin the new image**, by digest, after checking its signature.
@@ -52,19 +57,46 @@ v0.16.0's schema is at version **69**; v0.15.3's was at 67, v0.13.1's at 56 and 
 
 ### Upgrading across several releases
 
-`migrate` applies every pending migration in order in one run, so you can move from any release to v0.16.0 in one step. But the upgrade test (`k8s-upgrade`, the [smoke test](/docs/operate/kubernetes#smoke-test)'s `upgrade` scenario) only rehearses the previous release to the next one. **A direct jump over several releases, say from v0.3.2 or v0.13.1 to v0.16.0, has not been rehearsed.** Either upgrade release by release (v0.3.3, v0.4.0, v0.5.0 and so on, finishing each rollout, as the notes below describe), or rehearse the jump on a copy of your database first: restore a backup into a scratch database, run the v0.16.0 `migrate` against it, start one replica on it and run `doctor`.
+`migrate` applies every pending migration in order in one run, so you can move from any release to v0.17.0 in one step. But the upgrade test (`k8s-upgrade`, the [smoke test](/docs/operate/kubernetes#smoke-test)'s `upgrade` scenario) only rehearses the previous release to the next one. **A direct jump over several releases, say from v0.3.2 or v0.13.1 to v0.17.0, has not been rehearsed.** Either upgrade release by release (v0.3.3, v0.4.0, v0.5.0 and so on, finishing each rollout, as the notes below describe), or rehearse the jump on a copy of your database first: restore a backup into a scratch database, run the v0.17.0 `migrate` against it, start one replica on it and run `doctor`.
 
 Whichever you choose, read every section from your release up: v0.4.0 is breaking, and several releases need a drained rollout before a feature is turned on.
 
 ## Rolling back
 
-Pin the previous image. Migrations are never rolled back automatically; because they are expand-only, the previous release normally runs on the newer schema. To undo a migration itself, restore the backup made before the upgrade. **Don't use `goose down`.**
+**For v0.17.0, check the [rollback restrictions](#personal-gateway-rollback) first.** For other releases, pin the previous image. Migrations are never rolled back automatically; because they are expand-only, the previous release normally runs on the newer schema. To undo a migration itself, restore the backup made before the upgrade. **Don't use `goose down`.**
 
 - **`00034` (v0.4.0) is forward-only.** Its Down doesn't restore trust in agent platforms or the relay accounts' keys, and you must not roll back to code that accepts external identity. Restoring a backup from before v0.4.0 also restores what it retired.
 - **Audit streaming.** Once the stream has sealed anything, an older image keeps the retention interlock but doesn't seal, so audit entries stop being deleted. Never roll back below the version `enable-checkpoints` recorded, and run `audit-stream disable-sinks` and drain before going below the sink minimum ([Audit stream](/docs/operate/audit-stream#rolling-back)).
 - **An older image doesn't roll back enforcement.** It ignores approval rules (v0.5.0), grant expiry (v0.6.0), tool scopes and curation (v0.4.0), server quotas and the breaker (v0.7.0), additional endpoints (v0.8.0), tasks (v0.9.0), governance (v0.10.0) and session generations (v0.12.0). Before pinning an older image, pause the affected calls or remove the reliance: turn rules off, revoke expiring grants or scoped credentials, remove extra endpoints. Don't let temporary access silently become permanent.
 - **Split database roles:** a binary older than v0.4.0 can't run retention under a restricted runtime login. Give it the owner credentials back, or accept retention failures until you upgrade again ([Database roles](/docs/operate/database-roles#rolling-back)).
 - Earlier migrations: going back past `00026`, `00025` or `00024` (v0.3.2), `00023` (v0.3.1) or `00020` (v0.3.0) would drop people's own keys for servers, the portal's OAuth clients and the TLS settings with their sealed keys, the provider access lists, the stored credential parts, the call records' trace ids and historical columns of the call history. A rollback to v0.3.0 ignores the credential parts table, so a server whose credential was saved as a list reads as having no credential until you save it as one header again (see [Upgrading from v0.3.0](#upgrading-from-v030)). A rollback to v0.3.1 ignores the v0.3.2 tables, so a server in each person's own key mode reads as one with no credential, a server in the portal's own OAuth client mode reads as one without authentication, and the TLS settings aren't used (see [Upgrading from v0.3.1](#upgrading-from-v031)).
+
+## Upgrading from v0.16.0
+
+Migrations `00070` and `00071` introduce personal ownership and catalog policies. **Published confidential and restricted servers require explicit approval for team use**, including existing selections by the publishing team. No existing selections receive automatic overrides.
+
+Run this read-only query on v0.16.0 before migration. It includes disabled team gateways.
+
+```sql
+SELECT DISTINCT g.slug AS gateway, s.id AS server_id, s.slug AS server, s.sensitivity
+FROM gateways g
+JOIN gateway_capabilities gc ON gc.gateway_id = g.id
+JOIN mcp_capabilities c ON c.id = gc.capability_id
+JOIN mcp_servers s ON s.id = c.server_id
+WHERE g.owner_kind = 'team' AND s.publish_state = 'published'
+  AND s.sensitivity IN ('confidential', 'restricted')
+ORDER BY gateway, server;
+```
+
+1. Back up the database and keys. Block `POST /v1/me/personal-gateways` at **every** entry point, including the instance used for review. If you cannot isolate traffic, use a maintenance window.
+2. Migrate as the owner of the existing gateway and approval objects. Keep the v0.17.0 instance out of general traffic while an administrator reviews the results.
+3. For each server that should remain available, open **Admin** › **MCP servers** › **Publishing & access**. Turn off **Use platform defaults**, approve team use and set the [intended audience](/docs/administer/catalog-access). Verify as an intended recipient.
+4. Forward multi-segment MCP and OAuth protected-resource metadata paths unchanged. Switch traffic and drain every older application and worker replica. Older versions cannot enforce catalog restrictions and may expose personal gateway settings.
+5. Only then remove the creation block. Verify that a personal gateway works for its owner and is unavailable to another account.
+
+### Personal gateway rollback
+
+Block creation again. Check for personal endpoints with `SELECT EXISTS (SELECT 1 FROM gateways WHERE owner_kind = 'personal');`. If any exist or you have configured access restrictions, keep a policy-aware version serving and roll forward with a fix. Restoring the pre-upgrade backup discards subsequent writes and requires a separate recovery decision.
 
 ## Upgrading from v0.15.3
 

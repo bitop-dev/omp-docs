@@ -1,0 +1,31 @@
+---
+title: Personal gateways
+description: Build your own MCP endpoint from approved catalog tools, connect a client and manage unavailable selections.
+---
+
+A personal gateway gives your AI client one URL for the tools, prompts and resources you choose. You can create one without joining a team if your administrator allows it. Only you can connect or edit its selection.
+
+## Create a gateway
+
+1. Open **Catalog** and search for a capability you need. For example, look for a tool that checks service status.
+2. Select **Create personal gateway**. Give it a name such as **Incident research**, check the slug and select **Create gateway**.
+3. Select **Choose capabilities**. Search across servers or filter by server and kind. Select the capabilities your client needs and choose **Save selection**. Starting from a catalog page does not add tools automatically.
+4. Open **Connect** and copy the snippet for [your client](/docs/get-started/connect-your-client). Sign in with your own account or choose **Use an API key instead** and supply a [personal API key](/docs/use/api-keys) scoped to this gateway.
+
+<Screenshot slot="personal-gateway" />
+
+Copy the entire URL. For example, `https://mcp.example.com/mcp/p/38ab93184246447991eef2d931f82a05/incident-research` includes a namespace and a stable owner ID. Choose a short slug that is unique among your personal gateways. Someone else can use the same short slug without sharing your endpoint. Changing the platform namespace later leaves your URL intact.
+
+## Keep access narrow
+
+Only approved capabilities from published servers are eligible, even if you own the server's team. A listing can be visible while its policy excludes personal use. Your gateway's sensitivity ceiling and the platform's personal ceiling both apply. You can [curate a tool](/docs/teams/curating-gateway-tools) to rename it or restrict its arguments.
+
+Server sign-in, approval rules and server-side recording still apply. Personal gateways inherit platform rate limits. You cannot enable gateway payload recording, grant access to others or use a team service account. For shared automation, use a [team gateway](/docs/teams/gateways) with a [service account](/docs/teams/service-accounts).
+
+## Manage or recover a gateway
+
+Open **My gateways** › **Personal gateways** to find all your gateways, including disabled ones. Open a gateway to edit **Capabilities** or change **Settings**.
+
+- **Creation is unavailable.** Check your allowance. Disabled and suspended gateways count toward it. If you reached the limit, delete an unneeded gateway or ask your administrator about the quota.
+- **A selection stops working.** A policy, ceiling, publication or approval may have changed. Remove unavailable items or ask the server owner or administrator to review them. If a curated tool changed, review its new definition after approval and save the policy again.
+- **Suspended.** Read the reason and contact a platform administrator. You cannot re-enable or delete the gateway while it is suspended. After the administrator lifts the suspension, enable it in **Settings**.

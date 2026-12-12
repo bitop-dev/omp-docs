@@ -3,7 +3,7 @@ title: Publishing and review
 description: Take a team's MCP server from private to the Open MCP Portal company catalog, under the Approval required or Self-publish policy, and what sends it back to review.
 ---
 
-A new server is **private**: only its team sees it, and the team can use it in its own gateways without any review. **Publishing** puts it in the company **catalog**, where everyone can see it and platform admins can add its approved capabilities to platform gateways. Other teams' gateways can select approved capabilities of published servers.
+A new server is **private**. Under the default policy its team can use it in team gateways before review. **Publishing** makes approved capabilities eligible for the company catalog. [Catalog access](/docs/administer/catalog-access) separately controls visibility, gateway types and callers. Publishing a confidential or restricted server requires explicit approval for continued team gateway use, even by its own team.
 
 ## States
 
@@ -11,7 +11,7 @@ A new server is **private**: only its team sees it, and the team can use it in i
 |---|---|---|
 | `private` | Private | Only this team sees the server |
 | `pending` | Waiting for review | A platform admin is reviewing it; it's not in the catalog yet |
-| `published` | Published | In the catalog with its approved capabilities |
+| `published` | Published | Approved capabilities are subject to catalog visibility and permissions |
 | `rejected` | Rejected | A platform admin didn't approve it; it stays private to the team, and the team sees the reviewer's note |
 
 ## The policy
@@ -80,7 +80,7 @@ Changing the policy never changes any server's state. Servers waiting for review
 
 ## The catalog
 
-**Catalog** in the sidebar lists servers that are published and enabled and whose team is active, with only their approved, still-listed capabilities. Search ("Server, team or approved capability") matches a server's name, slug, team and description, and the names, titles and descriptions of its approved capabilities, as literal text. Each server's page shows its team, health, capabilities, its sensitivity label and badges such as **Sign-in per person** (an OAuth server), **Needs GitHub (repo)** or **Records call contents**, and a banner when it is deprecated or retired. The server's owner and on-call contact are never shown there. The catalog shows what a server offers; to use its tools, people connect through a gateway.
+**Catalog** in the sidebar lists visible servers that are published and enabled and whose team is active, with only their approved, still-listed capabilities. Search ("Server, team or approved capability") matches a server's name, slug, team and description, and the names, titles and descriptions of its approved capabilities, as literal text. Each server's page shows its team, health, capabilities, its sensitivity label and badges such as **Sign-in per person** (an OAuth server), **Needs GitHub (repo)** or **Records call contents**, and a banner when it is deprecated or retired. The server's owner and on-call contact are never shown there. The catalog shows what a server offers; to use its tools, people connect through a gateway. Choose **Create personal gateway** to [build your own](/docs/use/personal-gateways) from eligible capabilities.
 
 <Screenshot slot="catalog" />
 

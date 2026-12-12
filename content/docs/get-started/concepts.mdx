@@ -39,18 +39,20 @@ Every server has an accountable **owner** (at first the person who registered it
 
 ## The catalog
 
-The **catalog** lists the servers teams have published, with the capabilities that were approved. Anyone signed in can browse it. Publishing follows a platform **publishing policy**: under **Approval required** (the default) a platform admin reviews each server and each changed capability; under **Self-publish** a team's owners and admins publish directly. A platform admin can set a different policy for one team. See [Publishing and review](/docs/teams/publishing).
+The **catalog** lists the servers teams have published, with the capabilities that were approved. Administrators can hide listings and [restrict use by gateway type and audience](/docs/administer/catalog-access). Publishing follows a platform **publishing policy**: under **Approval required** (the default) a platform admin reviews each server and each changed capability; under **Self-publish** a team's owners and admins publish directly. A platform admin can set a different policy for one team. See [Publishing and review](/docs/teams/publishing).
 
 ## Gateways
 
-A **gateway** is a curated set of capabilities served at one endpoint, `<portal URL>/mcp/{slug}`. MCP clients connect to a gateway, not to servers. A gateway can mix capabilities of several servers. Clients see:
+A **gateway** is a curated set of capabilities served at one endpoint. MCP clients connect to a gateway, not to servers. A gateway can mix capabilities of several servers. Clients see:
 
 - tools and prompts as `{server-slug}__{name}`, for example `status__check_outage`, unless the gateway gave a tool another name;
 - resources and resource templates as `omp://{server-slug}/{uri}`, for example `omp://status/status://services`.
 
-There are two kinds:
+There are three kinds.
 
-- **Team gateways** belong to a team. The team's owners and admins build them from the team's own servers (published or not) and from approved capabilities of catalog servers. Every member of the team can use them; a capability can require a **minimum team role** (editor, admin or owner).
+- **[Personal gateways](/docs/use/personal-gateways)** belong to one person and use approved catalog capabilities. Only the owner can connect, even if they have no team. The default path is `/mcp/p/{owner}/{slug}`.
+
+- **Team gateways** belong to a team. The team's owners and admins build them from the team's own servers (published or not) and from approved capabilities of catalog servers. Members can connect, subject to catalog policy, and a capability can require a **minimum team role** (editor, admin or owner).
 - **Platform gateways** belong to the platform. Platform admins build them from approved catalog capabilities and **grant** them to teams, people or SSO groups.
 
 A gateway's owners can **curate** a tool for that gateway: rename it, rewrite its description, and fix or limit the values of its arguments ([Curating gateway tools](/docs/teams/curating-gateway-tools)). A gateway also has a **sensitivity ceiling**: it never serves a server labelled above it. Platform gateways can accept **access requests**: people ask for access, and a platform admin or a named steward decides ([Requesting gateway access](/docs/use/access-requests)).

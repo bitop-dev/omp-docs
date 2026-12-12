@@ -16,7 +16,7 @@ const sections = [
     title: 'Use',
     href: '/docs/use',
     icon: <Network />,
-    description: 'My gateways, connecting your accounts on other services, API keys, connected apps and troubleshooting.',
+    description: 'Personal and shared gateways, connecting your accounts on other services, API keys, connected apps and troubleshooting.',
   },
   {
     title: 'Teams',
@@ -30,7 +30,7 @@ const sections = [
     href: '/docs/administer',
     icon: <ShieldCheck />,
     description:
-      'Users and teams, catalog review and publishing policy, internal networks, platform gateways, trusted clients, auth providers, limits, retention, capture and the audit log.',
+      'Users and teams, catalog audiences, personal gateway oversight, publishing policy, platform gateways, trusted clients, auth providers, limits, retention, capture and the audit log.',
   },
   {
     title: 'For MCP server authors',
@@ -71,11 +71,9 @@ export default function HomePage() {
           One governed portal to your company&apos;s MCP tools.
         </h1>
         <p className="max-w-2xl text-lg text-fd-muted-foreground">
-          Open MCP Portal is a self-hosted portal where teams register the MCP servers they run, publish
-          them to a company catalog and curate gateways. People connect Claude Code, VS Code, Cursor or
-          their own agents to a gateway and see only the tools they may use; every call is checked,
-          limited, recorded and signed with who is calling. These docs are for the people who use
-          gateways, the teams that build them, platform admins, operators and MCP server authors.
+          Open MCP Portal is a self-hosted catalog for your company&apos;s MCP servers. Build a personal
+          gateway from approved tools or connect to a shared gateway. Your AI client or agent uses one
+          URL, and the portal checks what you may use on every call.
         </p>
         <div className="flex flex-wrap gap-3 pt-2">
           <Link
@@ -89,6 +87,12 @@ export default function HomePage() {
             className="rounded-control border border-fd-border bg-fd-card px-4 py-2 text-sm font-medium hover:bg-fd-accent"
           >
             Connect your AI client
+          </Link>
+          <Link
+            href="/docs/use/personal-gateways"
+            className="rounded-control border border-fd-border bg-fd-card px-4 py-2 text-sm font-medium hover:bg-fd-accent"
+          >
+            Create a personal gateway
           </Link>
           <a
             href={productRepo}

@@ -3,23 +3,24 @@ title: What is Open MCP Portal
 description: A self-hosted place where a company's teams register their MCP servers, publish them to a catalog and give people and agents governed access through gateways.
 ---
 
-Open MCP Portal is an open-source portal to the [Model Context Protocol](https://modelcontextprotocol.io) (MCP) servers a company runs. Teams register the remote MCP servers they build. The portal reads what each server offers (its tools, resources and prompts), keeps an eye on its health and, after review, lists it in a company **catalog**. Teams and platform admins then curate **gateways**: chosen tools from one or several servers, served at one address, `/mcp/{slug}`.
+Open MCP Portal is an open-source portal to the [Model Context Protocol](https://modelcontextprotocol.io) (MCP) servers a company runs. Teams register the remote MCP servers they build. The portal reads what each server offers (its tools, resources and prompts), keeps an eye on its health and, after review, lists it in a company **catalog**. You can build a [personal gateway](/docs/use/personal-gateways) from approved capabilities or connect to a shared team or platform gateway. Each gateway has one URL.
 
-People connect an AI client such as Claude Code, VS Code or Cursor to a gateway and sign in with their company account. Headless agents, CI jobs and scripts use API keys, preferably a team service account's. Either way, each caller sees only what they may use, and every call is checked again before it is forwarded. Every forwarded call carries a short-lived token, signed by the portal, that tells the MCP server who is calling (a server's team can turn that off for servers run outside the company). The caller's own credential never reaches the server.
+People connect an AI client such as Claude Code, VS Code or Cursor to a gateway and sign in with their company account. Headless agents, CI jobs and scripts use API keys, including service account keys for eligible shared gateways. Only the owner can use a personal gateway. Either way, each caller sees only what they may use, and every call is checked again before it is forwarded. Every forwarded call carries a short-lived token, signed by the portal, that tells the MCP server who is calling (a server's team can turn that off for servers run outside the company). The caller's own credential never reaches the server.
 
 <Screenshot slot="my-gateway-connect" />
 
 ## What it does
 
 <Cards>
+  <Card title="Build a personal gateway" href="/docs/use/personal-gateways">Choose tools from the catalog and connect your AI client with your own account.</Card>
   <Card title="A company catalog" href="/docs/teams/publishing">
     Teams register servers, private to the team at first. Publishing to the catalog follows a platform policy: a platform admin reviews each server, or trusted teams publish themselves.
   </Card>
   <Card title="Curated gateways" href="/docs/teams/gateways">
-    A gateway offers selected tools, prompts and resources from several servers at one URL. Team gateways serve the team; platform gateways are granted to teams, people or SSO groups.
+    A gateway offers selected tools, prompts and resources from several servers at one URL. Personal gateways serve only their owner. Team gateways serve members. Platform gateways use grants to teams, people or SSO groups.
   </Card>
   <Card title="Sign-in for every client" href="/docs/get-started/connect-your-client">
-    Interactive clients sign in with OAuth through your identity provider. Scripts use personal API keys; automation uses team service accounts.
+    Interactive clients sign in with OAuth through your identity provider. Scripts can use personal API keys. Team automation can use service accounts on eligible shared gateways.
   </Card>
   <Card title="Who is calling, signed" href="/docs/server-authors/identity-token">
     Every forwarded call carries an ES256 identity token with the caller, their teams, the gateway and the tool. Servers verify it against the portal's published keys.
@@ -58,8 +59,8 @@ To see it working first, [try it locally](/docs/get-started/try-it-locally) with
 
 ## Project status
 
-Open MCP Portal is **pre-1.0 development software**. These docs describe **v0.16.0** (2026-12-03). See [Releases](/docs/releases). In short:
+Open MCP Portal is **pre-1.0 development software**. These docs describe **v0.17.0** (2026-12-12). See [Releases](/docs/releases). In short:
 
 - The management API may change between releases before 1.0. The MCP endpoint follows the MCP specification.
-- The container image is published as `ghcr.io/bitop-dev/open-mcp-portal:v0.16.0` and signed with cosign. See [Install with Docker Compose](/docs/operate/compose). The `omp` CLI binaries (`omp-<tag>-<os>-<arch>`) are release assets too, each with a cosign bundle.
-- Some flows have been tested against fakes and not yet against every real client and provider; the [release notes](/docs/releases/v0-16-0) list what wasn't verified.
+- The container image is published as `ghcr.io/bitop-dev/open-mcp-portal:v0.17.0` and signed with cosign. See [Install with Docker Compose](/docs/operate/compose). The `omp` CLI binaries (`omp-<tag>-<os>-<arch>`) are release assets too, each with a cosign bundle.
+- Some flows have been tested against fakes and not yet against every real client and provider; the [release notes](/docs/releases/v0-17-0) list what wasn't verified.
