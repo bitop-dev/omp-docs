@@ -15,11 +15,13 @@ When an AI client or a tool sent you to the portal, the sign-in page says so: "A
 
 ## The workspace
 
-The sidebar's **Workspace** section is the same for everyone:
+Open **Home → My workspace** or choose **Personal** in the workspace switcher. You can use this space even if you have no active team. It shows your personal gateway usage and links to your endpoints. Choose a team in the switcher to manage its servers and gateways. The browser remembers your choice separately for each account.
+
+You can reach these pages from the workspace:
 
 | Page | What it's for |
 |---|---|
-| **Home** | Your teams, and for platform staff a link to the admin portal |
+| **Home** | My workspace, your teams, and for platform staff a link to the admin portal |
 | **Approvals** | Tool calls waiting for your approval, and the approval requests you or your service accounts made. See [Approving sensitive tool calls](/docs/use/approvals) |
 | **Access requests** | Platform gateways that accept access requests, your requests, and the ones you review. See [Requesting gateway access](/docs/use/access-requests) |
 | **Catalog** | Visible published MCP servers and their approved capabilities |
@@ -28,6 +30,10 @@ The sidebar's **Workspace** section is the same for everyone:
 <Screenshot slot="home" />
 
 The catalog's search box ("Server, team or approved capability") matches a server's name, slug, team and description, and the names, titles and descriptions of its approved capabilities.
+
+Use **Authentication** to narrow the results by how a server signs you in. For example, search for `status` and choose **OAuth sign-in**. Private endpoint URLs are excluded from Catalog searches.
+
+Each search term or filter appears as a chip. Remove a chip to keep the other conditions, or choose **Clear all** to start over. If the combination gives no results, **Search without filters** keeps your search text. Copy the address to share a filtered list or the selected tab in **Approvals** or **Access requests**. Recipients see only what their permissions allow.
 
 <Screenshot slot="catalog-search" />
 
