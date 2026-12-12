@@ -21,8 +21,10 @@ Then choose its capabilities.
 
 The **Capabilities** tab's **Choose capabilities** picker offers:
 
-- **any capability of your team's own servers**, private or published, as long as the server is enabled and still lists it; and
-- **approved capabilities of published catalog servers**, from any team.
+- **capabilities listed by your team’s enabled servers**, private or published, when policy permits team use, and
+- **approved capabilities of published catalog servers**, subject to [catalog access](/docs/administer/catalog-access).
+
+Published confidential and restricted servers require explicit approval for team use, including your own published servers. Individual members may see different tools depending on the audience.
 
 Search by name, title or server, filter by **Server** and **Kind**, and use **Selected only** to review what you picked. Badges show what each capability needs: **Needs GitHub (repo)** for a [user authorization requirement](/docs/teams/user-authorization), a sign-in for OAuth servers, **Server records contents** when its server records call contents. Tools also show their [class](/docs/teams/capabilities#classifying-tools) (**Class: read**, **Unclassified**…), and **Edited for this gateway** once [curated](/docs/teams/curating-gateway-tools). Your selection is kept while you search and page.
 
@@ -57,6 +59,7 @@ A selected capability can be unavailable for a while; the Capabilities tab says 
 | Changed, waiting for approval | Its definition changed since it was approved; it's served again once the change is approved |
 | Tool policy needs review | The tool's definition changed since this gateway's [curation policy](/docs/teams/curating-gateway-tools) was saved. An owner or admin must review and resave it, even after catalog approval |
 | Above this gateway's ceiling | The server's sensitivity label is higher than this gateway's **Sensitivity ceiling**. Raise the ceiling, or have the server's team change its label |
+| Blocked by catalog policy | Ask the platform admin to check the audience and gateway permissions. |
 | Server retired | The server's sunset date has passed, so no gateway serves it. Its team can bring it back, or you can select its [replacement](/docs/teams/server-governance#deprecating-and-retiring-a-server) |
 
 Capabilities of your team's own servers need no approval in your team's gateways. The ceiling and a sunset apply to them too.

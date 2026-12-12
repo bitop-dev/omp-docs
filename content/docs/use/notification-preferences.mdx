@@ -42,6 +42,8 @@ Both are **on** by default. A switch applies to notifications from then on: turn
 | A server stops being served soon (`server.sunset_soon`) | Owners and admins of the server's team, its named owner, and the owners of gateways that select it |
 | A server one of your gateways selects was deprecated (`server.deprecated`) | Owners and admins of each gateway that selects it |
 
+When an enabled personal gateway selects a server, deprecation and upcoming sunset notices go to the gateway owner. These personal notices do not go to team or platform webhooks.
+
 A key or token notice is sent once, when a key that lasted more than 7 days is within 7 days of expiring. A server certificate notice is sent once per certificate, 14 days ahead; a renewed certificate warns again when its turn comes. A sunset notice is sent 14 days before the server stops being served, once per date; an overdue-review notice once per due date. Approval and access notices name the request and link to it; they never include its arguments, reason or notes.
 
 Preferences are only about **you**. Team and platform **webhooks**, which send events to a chat channel or another tool, are set up by the team's owners and admins or by platform admins, and aren't affected by your switches. Events about connections, approvals, access requests, overdue reviews, sunsets and deprecations never go to webhooks.

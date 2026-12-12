@@ -15,7 +15,25 @@
     "files": [
       "my-gateways"
     ],
-    "alt": "My gateways for Sam Ortiz, editor of Support Tools: Company tools (platform gateway, \"Granted to your team\" and \"Granted to your SSO group engineering\", 6 capabilities), Engineering tools (platform gateway, \"Granted to your SSO group engineering\", \"Records what you send\", 4 capabilities) and Support (team gateway, \"Member of Support Tools\", 8 capabilities), with Request gateway access and API keys at the top."
+    "alt": "My gateways for Sam Ortiz, editor of Support Tools: Company tools (platform gateway, \"Granted to your team\" and \"Granted to your SSO group engineering\", 6 capabilities), Engineering tools (platform gateway, \"Granted to your SSO group engineering\", \"Records what you send\", 4 capabilities) and Support (team gateway, \"Member of Support Tools\", 8 capabilities), with Personal gateways, Request gateway access and API keys at the top."
+  },
+  "personal-gateway": {
+    "files": [
+      "personal-gateway"
+    ],
+    "alt": "Sam Ortiz’s Incident research gateway with a ticket search tool, an incident summary prompt and a list of services from Status."
+  },
+  "catalog-access": {
+    "files": [
+      "catalog-access"
+    ],
+    "alt": "The Mail server’s catalog settings in Admin. Managed gateways can use this confidential server, with personal gateways turned off."
+  },
+  "personal-oversight": {
+    "files": [
+      "personal-oversight"
+    ],
+    "alt": "Gateway oversight showing Incident research, its owner Sam Ortiz, its status and its three selected capabilities."
   },
   "my-gateway-connect": {
     "files": [
@@ -27,13 +45,13 @@
     "files": [
       "catalog"
     ],
-    "alt": "The Catalog as Sam Ortiz: the note that access is granted through gateways, a search box, and the published MCP servers Code search (Data Platform, \"Sign-in per person\", 3 tools), Mail (Support Tools, 3 tools) and Status (Support Tools, 3 tools, a resource, a resource template and a prompt), each with its description and Healthy."
+    "alt": "Sam Ortiz’s Catalog with Create personal gateway, search and three published servers. Code search needs sign-in. Mail and Status belong to Support Tools."
   },
   "catalog-server": {
     "files": [
       "catalog-server"
     ],
-    "alt": "The catalog page of the Status server, as Jordan Kim: Healthy, labelled Internal, from Support Tools since Sep 29, 2026, with 3 tools, a resource, a resource template and a prompt, the untrusted-text note, and its approved tools check_outage (\"Class: read\", \"Says read-only\"), create_ticket (\"Class: write\", \"Says destructive\") and search_tickets (\"Class: read\"), each with its definition folded."
+    "alt": "Status in the catalog, with Create personal gateway and the approved tools check_outage, create_ticket and search_tickets."
   },
   "server-overview": {
     "files": [
@@ -183,7 +201,7 @@
     "files": [
       "admin-servers-review"
     ],
-    "alt": "Admin › MCP servers, as Morgan Lee: \"2 servers waiting for review\" with Show them, the catalog, changes, team, auth provider and authentication filters, and every team's servers with team, host, health, catalog state and what they offer: Code search, Mail and Status Published (Status with \"1 change waiting\"), On-call Waiting for review."
+    "alt": "Admin › MCP servers with Add MCP server, a notice that two servers are waiting for review, and filters for catalog state, changes, team, authentication and provider."
   },
   "admin-server-review-dialog": {
     "files": [
@@ -399,7 +417,7 @@
     "files": [
       "catalog-deprecated"
     ],
-    "alt": "The catalog page of Shared mailbox, as Sam Ortiz: Healthy and Confidential, from Support Tools, with the banner \"Shared mailbox is deprecated\": still served until 11/22/2026, use Mail instead; its three tools below, each needing Google."
+    "alt": "The catalog page of Shared mailbox, as Sam Ortiz: Healthy and Confidential, from Support Tools, with the banner \"Shared mailbox is deprecated\": still served until its sunset date, use Mail instead; its three tools below, each needing Google."
   },
   "capability-classes": {
     "files": [
@@ -411,13 +429,13 @@
     "files": [
       "server-governance"
     ],
-    "alt": "Status › Overview scrolled to the Governance card, as Priya Shah: owner Priya Shah, on call #support-tools-oncall, sensitivity Internal, next review Nov 1, 2027, last reviewed and lifecycle Active, with Edit governance and Offer to another team; the Company catalog card below (Published, Approval required, the request and Morgan Lee's review)."
+    "alt": "Status › Overview scrolled to the Governance card, as Priya Shah: owner Priya Shah, on call #support-tools-oncall, sensitivity Internal, next review date, last reviewed and lifecycle Active, with Edit governance and Offer to another team; the Company catalog card below (Published, Approval required, the request and Morgan Lee's review)."
   },
   "server-deprecated": {
     "files": [
       "server-deprecated"
     ],
-    "alt": "Shared mailbox › Overview in Support Tools, as Priya Shah: Published, with the banner \"Shared mailbox is deprecated\": it is still served, stops being served on 11/22/2026, use Mail instead; then the counts and the Connection card (Protocol 2026-07-28 (modern), Healthy)."
+    "alt": "Shared mailbox › Overview in Support Tools, as Priya Shah: Published, with the banner \"Shared mailbox is deprecated\": it is still served, stops being served on the listed sunset date, use Mail instead; then the counts and the Connection card (Protocol 2026-07-28 (modern), Healthy)."
   },
   "server-protection": {
     "files": [
@@ -495,6 +513,6 @@
     "files": [
       "audit-stream-held-row"
     ],
-    "alt": "The Sinks table on Admin › Audit stream, scrolled to the held sequence and actions. The required sink is active, retention waits for its cursor, and sequence 219 was sent to the receiver and won't be resent while held. Acknowledge oversized is available. Below, archive is an optional summary pull consumer."
+    "alt": "The Sinks table on Admin › Audit stream, scrolled to the held sequence and actions. The required sink is active, retention waits for its cursor, and the oversized row was sent to the receiver and won't be resent while held. Acknowledge oversized is available. Below, archive is an optional summary pull consumer."
   }
 }

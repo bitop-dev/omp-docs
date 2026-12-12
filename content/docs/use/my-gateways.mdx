@@ -5,14 +5,17 @@ description: The gateways you can connect to in Open MCP Portal, why you have ac
 
 **My gateways** (in the sidebar's Workspace section) lists every gateway you can connect your AI clients to. Each offers you only the tools, prompts and resources you may use. The page's **Request gateway access** button opens [Access requests](/docs/use/access-requests); **API keys** opens your [API keys](/docs/use/api-keys).
 
+Open **[Personal gateways](/docs/use/personal-gateways)** to create your own or manage a disabled gateway. On an enabled personal gateway, choose **Manage gateway** to change its selection or settings.
+
 <Screenshot slot="my-gateways" />
 
 ## The list
 
-Each gateway shows its name, description, where it's **From** (the owning team, marked **Team gateway**, or the platform, marked **Platform gateway**), how many capabilities it offers you right now and **why you have access**:
+Each gateway shows its name, description, where it's **From** (**Personal**, the owning team, marked **Team gateway**, or the platform, marked **Platform gateway**), how many capabilities it offers you right now and **why you have access**:
 
 | Badge | Means |
 |---|---|
+| **Only you** | A [personal gateway](/docs/use/personal-gateways) you own |
 | **Member of &lt;team&gt;** | A team gateway of a team you're on |
 | **Granted to your team** | A platform gateway granted to one of your teams |
 | **Granted to you** | A platform gateway granted to you by name |
@@ -20,7 +23,7 @@ Each gateway shows its name, description, where it's **From** (the owning team, 
 
 **Records what you send** means calls through it may be recorded with their arguments and results: the gateway records them, or the server of at least one capability it offers you does. See [Recording call contents](/docs/teams/payload-capture).
 
-A gateway that is turned off, or whose team is archived, isn't listed. If you expected a gateway and don't see it, ask the team's owners or admins. For a platform gateway, check whether it accepts requests under [Access requests](/docs/use/access-requests), or ask a platform admin. Access from a grant can also expire on a date the admin or steward chose.
+A gateway that is turned off, or whose team is archived, isn't listed. For a suspended personal gateway, check the reason under **Personal gateways**. If you expected a shared gateway and don't see it, ask the team's owners or admins. For a platform gateway, check whether it accepts requests under [Access requests](/docs/use/access-requests), or ask a platform admin. Access from a grant can also expire on a date the admin or steward chose.
 
 Group grants use the groups your identity provider sent at your last sign-in; your **Profile** lists them. If your groups changed, sign out and in again.
 

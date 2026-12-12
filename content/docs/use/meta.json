@@ -5,6 +5,7 @@
   "pages": [
     "index",
     "my-gateways",
+    "personal-gateways",
     "access-requests",
     "approvals",
     "connecting-accounts",

@@ -1,0 +1,40 @@
+---
+title: Catalog access and personal gateways
+description: Control who can use a published MCP server, which gateway types can select it, and how to manage personal endpoints.
+---
+
+[Publishing review](/docs/administer/catalog-review) determines which capabilities are approved. Catalog access determines where they can be used and by whom. For example, you can list a mail server for discovery while allowing only managed gateways to use it.
+
+## Set access for a server
+
+Open **Admin** › **MCP servers** › the server › **Publishing & access**. Turn off **Use platform defaults** to set an override.
+
+<Screenshot slot="catalog-access" />
+
+1. Choose whether to **Show in the catalog**. Hiding removes the listing from search and detail pages. To revoke use, change the permissions or unpublish the server.
+2. Set **Who can use this server**. **Everyone** still requires gateway access. **Managed gateways only** excludes personal gateways. **Selected users, teams or groups** matches any listed user, active team membership or exact SSO group name. Enter one group per line. Service accounts qualify only through their team.
+3. Under **Permitted gateways**, choose the gateway types. Check the current sensitivity and select **Save catalog access**. Test with an intended recipient. Being able to configure a gateway does not give an administrator access to call it.
+
+With the initial defaults, public and internal catalog servers allow all three gateway types. Published confidential and restricted servers allow platform gateways but require explicit approval for team and personal use. **This includes the publishing team's own team gateways.** A team's private servers retain team-local access under inherited policy. Explicit restrictions apply to the owning team too.
+
+The portal rechecks the caller on every use. Removing a recipient can immediately block an existing selection. A sensitivity increase beyond the approved label blocks the override until you review and save it again. Restoring defaults removes the custom audience.
+
+## Set personal gateway defaults
+
+Open **Admin** › **Settings** › **Personal gateways**. Platform auditors can read defaults. Platform admins can change them.
+
+- **Allow personal gateway creation** controls new endpoints. Turning it off leaves existing ones intact.
+- **Gateways per user** accepts 1 to 1,000 and defaults to 10. Disabled and suspended endpoints count. Lowering the quota preserves existing gateways.
+- **URL namespace** defaults to `p`. Use up to 16 lowercase letters and digits, starting with a letter. Changes apply only to new gateways. Existing URLs and OAuth resources stay valid.
+- **Maximum personal sensitivity** applies immediately, including to existing selections with server overrides.
+- **Default catalog audience** can allow everyone or restrict inherited access to managed gateways.
+
+<Screenshot slot="personal-oversight" />
+
+## Suspend, release or delete
+
+Under **Gateway oversight**, search by name, slug or owner email and select **Inspect**. Platform admins can review selected capability names and open **View calls**. They cannot connect as the owner or edit the selection.
+
+Select an action and enter a reason for the audit log. **Suspend** stops access immediately and shows the reason to the owner. The owner cannot delete or enable the gateway while suspended. **Lift suspension** leaves it disabled until the owner enables it. **Delete permanently** removes the gateway and its selections.
+
+If the gateway changes during review, close the dialog and inspect the latest state before acting.
