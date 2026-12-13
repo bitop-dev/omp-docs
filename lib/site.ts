@@ -23,12 +23,12 @@ export const gitConfig = {
 export const productRepo = 'https://github.com/bitop-dev/open-mcp-portal';
 
 /** The Open MCP Portal release these docs describe. */
-export const productVersion = 'v0.17.0';
+export const productVersion = 'v0.17.2';
 
 /**
  * The date the release was published (YYYY-MM-DD).
  */
-export const productReleaseDate = '2026-12-12';
+export const productReleaseDate = '2026-12-13';
 
 /** The release's page on GitHub. */
 export const productReleaseUrl = `${productRepo}/releases/tag/${productVersion}`;
@@ -39,7 +39,7 @@ export const productImage = `ghcr.io/bitop-dev/open-mcp-portal:${productVersion}
 /**
  * The digest of the release's image (verify the signature, then pin this).
  */
-export const productImageDigest = 'sha256:9ba009a4dfb4b86bad4c343cfc3b8d496c2e4766bce292d36981d9d38f9494a0';
+export const productImageDigest = 'sha256:8408dbda544376f593b8ffe2ed254f146254b618c4c13054106cebfcb5e8dfc0';
 
 export const appName = 'Open MCP Portal docs';
 export const docsRoute = '/docs';

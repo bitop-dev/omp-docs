@@ -3,13 +3,17 @@ title: Catalog review
 description: Review MCP servers waiting for the Open MCP Portal company catalog, approve changed capabilities, and take servers off the catalog.
 ---
 
-Under the **Approval required** policy, platform admins decide what reaches the company catalog. **Admin › MCP servers** lists every team's servers; servers waiting for review come first, under **Waiting for approval**. Filter by state, pending changes, team, auth mode or the auth provider a server requires. Auditors see the same pages, read-only.
+Under the **Approval required** policy, platform admins decide what reaches the company catalog. Open **Admin → MCP servers** and choose **Show them** in the review notice, or select **Waiting for review** under **Catalog**. Auditors have read-only access.
+
+Search by server name, slug or URL. Open **Filters** to narrow results by team, auth provider or authentication method. For changes to already published servers, clear the catalog status and select **Waiting for approval** under **Changes**.
 
 <Screenshot slot="admin-servers-review" />
 
 Use **Add MCP server** to register a server under a team you can manage. If you have no eligible team, create an owning team first. After review, open [Publishing & access](/docs/administer/catalog-access) to check which gateways and callers may use the server.
 
 ## Review a server
+
+Pending decisions appear at the top of **Overview**. Check the capabilities before approving or rejecting a server. Clean scan results are grouped together. Review any warnings and incomplete scans individually.
 
 Open a server to see its **Overview** (URL, health, auth mode, the team's note and the publishing history), its **Capabilities** with their full definitions and hints, and its **Health**. Things to look at:
 

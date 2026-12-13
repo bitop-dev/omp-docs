@@ -15,10 +15,11 @@ The database schema is managed by migrations built into the binary. They are **f
 
 ### Migrations per release
 
-v0.17.0 uses schema **71**. v0.16.0 used 69, v0.15.3's was at 67, v0.13.1's at 56 and v0.3.2's at 26. There is no migration `00057`.
+v0.17.0 through v0.17.2 use schema **71**. v0.16.0 used 69, v0.15.3's was at 67, v0.13.1's at 56 and v0.3.2's at 26. There is no migration `00057`.
 
 | Release | Migrations | Before you rely on the new features |
 |---|---|---|
+| v0.17.1 and v0.17.2 | None | From v0.17.0, roll all replicas to the new image so searches apply consistently. |
 | [v0.17.0](#upgrading-from-v0160) | `00070`, `00071` | Block personal creation during rollout and explicitly approve sensitive catalog selections before cutover. |
 | [v0.16.0](#upgrading-from-v0153) | `00068`, `00069` | None (both expand-only); `UPSTREAM_CONNECTION_POOLING` defaults to `false` |
 | [v0.15.3](#upgrading-from-v0152) | `00066`, `00067` | Size PostgreSQL's `max_connections` for the new pool (`DATABASE_MAX_CONNS`, default 20) first |
